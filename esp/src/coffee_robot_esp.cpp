@@ -8,7 +8,7 @@
 
 #define SET_BOT_ID ""
 
-#define FW_VERSION 4
+#define FW_VERSION 5
 #define SERVO_PIN 27
 
 const String SERVER = "http://vgoxai94pfm9snp6kigykkfe.72.61.64.198.sslip.io";
@@ -39,6 +39,8 @@ void pressButton(){
     myServo.write(40);
 
     delay(5000);
+
+    angle = myServo.read();
 
     while(angle < 120){
         angle++;
@@ -234,12 +236,7 @@ void setup(){
     Serial.print("Firmware version: ");
     Serial.println(FW_VERSION);
 
-    // Unique ID from this chip's MAC address
-    char idBuf[13];
-    snprintf(idBuf, sizeof(idBuf), "%012llX", ESP.getEfuseMac());
-    bot_id = String(idBuf);
-
-    // loadBotId();
+    loadBotId();
 
     Serial.print("Bot ID: ");
     Serial.println(bot_id);
