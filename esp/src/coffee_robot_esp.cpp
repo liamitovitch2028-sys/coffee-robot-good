@@ -8,7 +8,7 @@
 
 #define SET_BOT_ID ""
 
-#define FW_VERSION 5
+#define FW_VERSION 6
 #define SERVO_PIN 27
 
 const String SERVER = "http://vgoxai94pfm9snp6kigykkfe.72.61.64.198.sslip.io";
@@ -36,19 +36,6 @@ void pressButton(){
 
     delay(1000);
 
-    myServo.write(40);
-
-    delay(5000);
-
-    angle = myServo.read();
-
-    while(angle < 120){
-        angle++;
-        myServo.write(angle);
-        delay(10);
-    }
-
-    delay(1000);
     myServo.write(40);
 }
 
@@ -281,7 +268,7 @@ void loop(){
 // change FW_VERSION to x
 // pio run -d esp
 // cp esp/.pio/build/esp32dev/firmware.bin backend/static/firmware.bin
-// echo x > backend/static/version.txt   (x MUST match FW_VERSION)
+// echo 6 > backend/static/version.txt   (x MUST match FW_VERSION)
 // git add .
 // git commit -m "Firmware vx: what changed"
 // git push
@@ -290,3 +277,4 @@ void loop(){
 
 // 3FCD55319C3C
 // pio run -d esp -t upload
+
