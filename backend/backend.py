@@ -168,6 +168,18 @@ def save_id():
         "message": "This ID does not exist"
     }
 
+@app.route("/update", methods=["POST"])
+def update():
+    data = request.get_json()
+    bot_id = data.get("id")
+
+    if not bot_id or not db.check_id(bot_id):
+        return "ID does not exist", 400
+
+    db.set_command(bot_id, "update")
+    print("UPDATE QUEUED:", bot_id)
+    return "Update queued"
+
 if __name__ == "__main__":
     app.run(
         host="0.0.0.0",

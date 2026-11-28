@@ -4,7 +4,11 @@
 #include <WiFiManager.h>
 #include <ESP32Servo.h>
 
-String bot_id = "000003";
+#include <HTTPUpdate.h>
+
+#define FW_VERSION 2
+
+String bot_id = "000005";
 
 unsigned long lastCheck = 0;
 
@@ -16,6 +20,8 @@ Servo myServo;
 
 #define SERVO_PIN 27
 
+const String SERVER = "http://vgoxai94pfm9snp6kigykkfe.72.61.64.198.sslip.io";
+
 
 void sendOnline(){
 
@@ -26,7 +32,7 @@ void sendOnline(){
 
         Serial.println("Connecting to server...");
 
-        http.begin("https://expressobot.up.railway.app//online");
+        http.begin(SERVER + "/online");
 
         http.addHeader("Content-Type", "application/json");
 
@@ -51,15 +57,29 @@ void sendOnline(){
 }
 
 
+void doUpdate(){
+    Serial.println("Downloading new firmware...");
+
+    WiFiClient client;
+    httpUpdate.rebootOnUpdate(true);
+
+    t_httpUpdate_return ret =
+        httpUpdate.update(client, SERVER + "/static/firmware.bin");
+
+    if(ret == HTTP_UPDATE_FAILED){
+        Serial.printf("Update failed: %s\n",
+                      httpUpdate.getLastErrorString().c_str());
+    }
+}
+
+
 void checkCommands(){
 
     if(WiFi.status() == WL_CONNECTED){
 
         HTTPClient http;
 
-        http.begin(
-            "https://expressobot.up.railway.app//request?id=" + bot_id
-        );
+        http.begin(SERVER + "/request?id=" + bot_id);
 
         int response = http.GET();
 
@@ -90,7 +110,7 @@ void checkCommands(){
                 // Press motor
                 int angle = myServo.read();
 
-                while(angle < 100){
+                while(angle < 120){
 
                     angle++;
 
@@ -106,10 +126,11 @@ void checkCommands(){
                 Serial.println("COFFEE STARTED");
             }
 
-
-            // =========================
-            // CANCEL TIMER
-            // =========================
+            else if(result == "update"){
+                http.end();    
+                doUpdate();
+                return;
+            }
 
             else if(result == "cancel_timer"){
 
@@ -186,6 +207,9 @@ void checkTimer(){
 
 void setup(){
 
+    Serial.print("Firmware version: ");
+    Serial.println(FW_VERSION);
+    
     myServo.attach(SERVO_PIN);
     myServo.write(40);
 
@@ -220,3 +244,4 @@ void loop(){
 }
 
 // 3FCD55319C3C
+// pio run -d esp -t upload
